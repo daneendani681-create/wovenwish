@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WovenWish — Handcrafted Crystal Bags</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     DESIGN TOKENS — WovenWish
+     Palette: ivory #FBF3EC · maroon #4A1C2B · gold #C6A15B
+              rose #B76E79 · ink #211519
+     Display face: Cormorant Garamond (italic for emphasis)
+     Body face: Jost
+     Signature element: faceted "gem-cut" corners on product art
+     and a stitched thread divider between sections.
+     ============================================================ */
+  :root{
+    --ivory:#FAFAF9;
+    --ivory-deep:#F0EBEA;
+    --maroon:#141414;
+    --maroon-deep:#0A0A0A;
+    --gold:#C81D3B;
+    --gold-light:#E14259;
+    --rose:#A10F2B;
+    --ink:#1A1A1A;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Jost',sans-serif;
+    background:var(--ivory);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  .font-display{font-family:'Cormorant Garamond',serif;}
+  ::selection{background:var(--gold-light); color:var(--maroon-deep);}
+
+  /* Faceted gem-cut corner clip — signature shape used on media frames */
+  .facet{
+    clip-path: polygon(6% 0%, 100% 0%, 100% 92%, 94% 100%, 0% 100%, 0% 8%);
+  }
+  .facet-sm{
+    clip-path: polygon(10% 0%, 100% 0%, 100% 88%, 90% 100%, 0% 100%, 0% 12%);
+  }
+
+  /* Stitched thread divider between sections */
+  .thread-divider{
+    position:relative;
+    height:1px;
+    background-image: repeating-linear-gradient(90deg, var(--gold) 0 10px, transparent 10px 18px);
+    opacity:.55;
+  }
+  .thread-divider::before{
+    content:"◆";
+    position:absolute; left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    background:var(--ivory);
+    color:var(--gold);
+    padding:0 14px;
+    font-size:11px;
+  }
+
+  /* Shimmer sweep on hover — used sparingly on cards & primary buttons */
+  .shimmer{position:relative; overflow:hidden;}
+  .shimmer::after{
+    content:"";
+    position:absolute; top:0; left:-150%;
+    width:60%; height:100%;
+    background:linear-gradient(115deg, transparent 0%, rgba(255,255,255,.55) 45%, transparent 90%);
+    transform:skewX(-18deg);
+    transition:left .75s ease;
+  }
+  .shimmer:hover::after{ left:150%; }
+
+  .btn-primary{
+    background:var(--maroon);
+    color:var(--gold-light);
+    transition:background .25s ease, transform .2s ease;
+  }
+  .btn-primary:hover{ background:var(--maroon-deep); transform:translateY(-1px); }
+  .btn-gold{ background:var(--gold); color:#fff; }
+  .btn-gold:hover{ background:var(--gold-light); }
+
+  .tag-pill{ font-family:'Jost',sans-serif; letter-spacing:.06em; }
+
+  .cart-drawer{ transition:transform .4s cubic-bezier(.4,0,.2,1); }
+  .modal-fade{ transition:opacity .3s ease; }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--gold); border-radius:8px; }
+  ::-webkit-scrollbar-track{ background:var(--ivory-deep); }
+
+  .placeholder-art{
+    position:relative;
+    background:
+      radial-gradient(circle at 25% 20%, rgba(255,255,255,.35), transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(200,29,59,.55), transparent 55%),
+      linear-gradient(150deg, #1A1A1A 0%, #2B2B2B 35%, #3D0A14 70%, #1A1A1A 100%);
+    overflow:hidden;
+  }
+  .placeholder-art::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.22) 48%, rgba(255,255,255,.05) 55%, transparent 70%);
+    background-size:220% 220%;
+    animation: glossSweep 4.5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes glossSweep{
+    0%{ background-position:120% -20%; }
+    50%{ background-position:-20% 120%; }
+    100%{ background-position:120% -20%; }
+  }
+
+  @keyframes floatUp{
+    0%{ transform:translateY(0); }
+    50%{ transform:translateY(-6px); }
+    100%{ transform:translateY(0); }
+  }
+  .sparkle{ animation: floatUp 3.2s ease-in-out infinite; display:inline-block; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  [x-cloak]{ display:none !important; }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- ======================= GREETING BANNER (core feature #1) =======================
+     EDIT ME: change the text below to update the welcome message shown on first load. -->
+<div id="greetingBanner" class="fixed top-0 left-0 right-0 z-[60] bg-[var(--maroon)] text-[var(--gold-light)] text-sm">
+  <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+    <p class="font-display italic text-base sm:text-lg leading-snug">
+      <span class="sparkle">✨</span> Welcome to WovenWish — where every bag tells a story. <span class="sparkle">✨</span>
+    </p>
+    <button onclick="closeGreeting()" aria-label="Dismiss welcome message" class="shrink-0 text-[var(--gold-light)] hover:text-white text-lg leading-none px-1">&times;</button>
+  </div>
+</div>
+
+<!-- ======================= NAVBAR ======================= -->
+<nav id="navbar" class="fixed left-0 right-0 z-50 top-10 bg-[var(--ivory)]/90 backdrop-blur-md border-b border-[var(--gold)]/30 transition-all duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+    <a href="#home" class="font-display italic text-2xl sm:text-3xl text-[var(--maroon)] tracking-wide">WovenWish</a>
+
+    <div class="hidden md:flex items-center gap-8 text-sm tracking-wide">
+      <a href="#home" class="hover:text-[var(--rose)] transition-colors">Home</a>
+      <a href="#shop" class="hover:text-[var(--rose)] transition-colors">Shop</a>
+      <a href="#about" class="hover:text-[var(--rose)] transition-colors">About</a>
+      <a href="#contact" class="hover:text-[var(--rose)] transition-colors">Contact</a>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button onclick="openCart()" class="relative p-2 rounded-full hover:bg-[var(--gold)]/15 transition-colors" aria-label="Open cart">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[var(--maroon)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h1.5l1.2 12.4a2 2 0 002 1.8h9.1a2 2 0 002-1.7L21 8H6" />
+          <circle cx="9.5" cy="20" r="1.4" fill="currentColor" stroke="none"/>
+          <circle cx="17" cy="20" r="1.4" fill="currentColor" stroke="none"/>
+        </svg>
+        <span id="cartBadge" class="absolute -top-1 -right-1 bg-[var(--rose)] text-white text-[10px] font-medium w-4.5 h-4.5 min-w-[18px] min-h-[18px] rounded-full flex items-center justify-center">0</span>
+      </button>
+      <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-[var(--maroon)]" aria-label="Toggle menu">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobileMenu" class="hidden md:hidden bg-[var(--ivory)] border-t border-[var(--gold)]/30 px-6 py-4 flex flex-col gap-4 text-sm">
+    <a href="#home" onclick="toggleMobileMenu()">Home</a>
+    <a href="#shop" onclick="toggleMobileMenu()">Shop</a>
+    <a href="#about" onclick="toggleMobileMenu()">About</a>
+    <a href="#contact" onclick="toggleMobileMenu()">Contact</a>
+  </div>
+</nav>
+
+<!-- ======================= HERO ======================= -->
+<section id="home" class="pt-36 sm:pt-40 pb-16 sm:pb-24 max-w-7xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-10 md:gap-6 items-center">
+  <div class="order-2 md:order-1">
+    <p class="tag-pill uppercase text-xs text-[var(--rose)] mb-4">Handcrafted · Beaded · One of a kind</p>
+    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] text-[var(--maroon)] mb-6">
+      Every bag<br><em class="text-[var(--rose)]">tells a story.</em>
+    </h1>
+    <p class="text-[var(--ink)]/75 text-base sm:text-lg mb-8 max-w-md leading-relaxed">
+      Discover hand-beaded crystal bags, made for the woman who notices the details. Each piece is stitched by hand and finished with genuine crystal work.
+    </p>
+    <a href="#shop" class="shimmer btn-primary inline-block px-8 py-3.5 rounded-full text-sm tracking-wide">Shop the Collection</a>
+  </div>
+
+  <div class="order-1 md:order-2 relative">
+    <div class="facet placeholder-art aspect-[4/5] w-full max-w-md mx-auto shadow-xl shadow-black/20 flex flex-col items-center justify-center gap-3">
+      <!-- EDIT ME: replace this whole block with an <img src="..."> of your real hero product photo -->
+      <svg width="130" height="130" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M40 58 Q80 22 120 58" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="32" y="56" width="96" height="78" rx="18" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>
+        <path d="M32 76 Q80 58 128 76" stroke="rgba(255,255,255,.35)" stroke-width="1.5" fill="none"/>
+        <circle cx="80" cy="96" r="4" fill="#E14259"/>
+        <circle cx="52" cy="70" r="2.4" fill="#fff" opacity=".9"/>
+        <circle cx="112" cy="76" r="1.8" fill="#fff" opacity=".75"/>
+        <circle cx="100" cy="112" r="2.2" fill="#fff" opacity=".65"/>
+        <circle cx="62" cy="118" r="1.6" fill="#fff" opacity=".75"/>
+        <circle cx="80" cy="84" r="1.5" fill="#fff" opacity=".95"/>
+        <circle cx="44" cy="98" r="1.3" fill="#fff" opacity=".6"/>
+      </svg>
+      <span class="font-display italic text-white/70 text-sm text-center px-6">Your hero product photo goes here</span>
+    </div>
+    <span class="sparkle absolute -top-3 -left-3 text-3xl">💎</span>
+    <span class="sparkle absolute -bottom-2 -right-2 text-2xl" style="animation-delay:1s">✨</span>
+  </div>
+</section>
+
+<div class="max-w-4xl mx-auto px-6"><div class="thread-divider"></div></div>
+
+<!-- ======================= SHOP ======================= -->
+<section id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+  <div class="text-center mb-12">
+    <p class="tag-pill uppercase text-xs text-[var(--rose)] mb-3">The Collection</p>
+    <h2 class="font-display text-3xl sm:text-4xl text-[var(--maroon)]">Shop Crystal Bags</h2>
+  </div>
+
+  <!-- Category filter tabs -->
+  <div id="filterTabs" class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-10">
+    <button data-cat="All" class="filter-btn tag-pill text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-full border border-[var(--maroon)] bg-[var(--maroon)] text-[var(--gold-light)]">All</button>
+    <button data-cat="Clutches" class="filter-btn tag-pill text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-full border border-[var(--maroon)]/40 hover:border-[var(--maroon)] transition-colors">Clutches</button>
+    <button data-cat="Shoulder Bags" class="filter-btn tag-pill text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-full border border-[var(--maroon)]/40 hover:border-[var(--maroon)] transition-colors">Shoulder Bags</button>
+    <button data-cat="Evening Bags" class="filter-btn tag-pill text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-full border border-[var(--maroon)]/40 hover:border-[var(--maroon)] transition-colors">Evening Bags</button>
+    <button data-cat="Mini Bags" class="filter-btn tag-pill text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-full border border-[var(--maroon)]/40 hover:border-[var(--maroon)] transition-colors">Mini Bags</button>
+  </div>
+
+  <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7"></div>
+</section>
+
+<div class="max-w-4xl mx-auto px-6"><div class="thread-divider"></div></div>
+
+<!-- ======================= ABOUT ======================= -->
+<section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 grid md:grid-cols-2 gap-10 items-center">
+  <div class="facet-sm placeholder-art aspect-square w-full max-w-sm mx-auto md:mx-0 order-2 md:order-1 flex items-center justify-center">
+    <!-- EDIT ME: replace with a founder/brand photo -->
+    <span class="font-display italic text-white/80 text-xl text-center px-6">Founder / brand photo</span>
+  </div>
+  <div class="order-1 md:order-2">
+    <p class="tag-pill uppercase text-xs text-[var(--rose)] mb-3">Our Story</p>
+    <h2 class="font-display text-3xl sm:text-4xl text-[var(--maroon)] mb-5">Made by hand, worn with pride.</h2>
+    <p class="text-[var(--ink)]/75 leading-relaxed mb-4">
+      WovenWish began with a single beaded clutch, stitched crystal by crystal on a quiet afternoon. What started as a passion for detail grew into a small studio of artisans who still hand-place every bead and stone.
+    </p>
+    <p class="text-[var(--ink)]/75 leading-relaxed">
+      We believe a bag should feel like it was made for you — because it was. Every WovenWish piece is finished, checked, and packed with care before it reaches your hands.
+    </p>
+  </div>
+</section>
+
+<!-- ======================= CONTACT / FOOTER ======================= -->
+<footer id="contact" class="bg-[var(--maroon-deep)] text-white mt-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid sm:grid-cols-3 gap-10">
+    <div>
+      <h3 class="font-display italic text-2xl text-[var(--gold-light)] mb-3">WovenWish</h3>
+      <p class="text-sm leading-relaxed text-white/90">Handcrafted crystal bags, made to be noticed.</p>
+    </div>
+    <div class="text-sm space-y-2 text-white/90">
+      <p class="text-[var(--gold-light)] tag-pill uppercase text-xs mb-2">Visit / Contact</p>
+      <!-- EDIT ME: store hours, delivery area, WhatsApp number -->
+      <p>Studio hours: Sun–Sat, 11am – 11pm</p>
+      <p>Delivery: Nationwide within Pakistan</p>
+      <p>WhatsApp: +92 3185955387</p>
+    </div>
+    <div class="text-sm">
+      <p class="text-[var(--gold-light)] tag-pill uppercase text-xs mb-2">Follow</p>
+      <div class="flex gap-3">
+        <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-full border border-[var(--gold)]/40 flex items-center justify-center text-white hover:bg-[var(--gold)]/15 transition-colors">IG</a>
+        <a href="#" aria-label="Facebook" class="w-9 h-9 rounded-full border border-[var(--gold)]/40 flex items-center justify-center text-white hover:bg-[var(--gold)]/15 transition-colors">FB</a>
+        <a href="#" aria-label="WhatsApp" class="w-9 h-9 rounded-full border border-[var(--gold)]/40 flex items-center justify-center text-white hover:bg-[var(--gold)]/15 transition-colors">WA</a>
+      </div>
+    </div>
+  </div>
+  <div class="border-t border-[var(--gold)]/15 text-center text-xs text-white/70 py-5">
+    &copy; <span id="year"></span> WovenWish. All rights reserved.
+  </div>
+</footer>
+
+<!-- ======================= CART DRAWER (core feature #3) ======================= -->
+<div id="cartOverlay" onclick="closeCart()" class="fixed inset-0 bg-black/40 z-[70] opacity-0 pointer-events-none modal-fade"></div>
+<aside id="cartDrawer" class="cart-drawer fixed z-[80] bg-[var(--ivory)] shadow-2xl
+  bottom-0 left-0 right-0 h-[85vh] rounded-t-3xl translate-y-full
+  sm:top-0 sm:bottom-auto sm:right-0 sm:left-auto sm:h-full sm:w-full sm:max-w-md sm:rounded-none sm:translate-y-0 sm:translate-x-full">
+  <div class="flex items-center justify-between px-5 sm:px-6 py-5 border-b border-[var(--gold)]/25">
+    <h3 class="font-display text-2xl text-[var(--maroon)]">Your Bag</h3>
+    <button onclick="closeCart()" class="p-1.5 rounded-full hover:bg-[var(--gold)]/15" aria-label="Close cart">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div id="cartItemsWrap" class="overflow-y-auto px-5 sm:px-6 py-4 space-y-4" style="height:calc(100% - 190px)"></div>
+
+  <div id="cartFooter" class="absolute bottom-0 left-0 right-0 border-t border-[var(--gold)]/25 bg-[var(--ivory)] px-5 sm:px-6 py-5">
+    <div class="flex items-center justify-between mb-4 font-display text-xl text-[var(--maroon)]">
+      <span>Total</span>
+      <span id="cartTotal">Rs. 0</span>
+    </div>
+    <button id="proceedBtn" onclick="openCheckout()" class="shimmer btn-primary w-full py-3.5 rounded-full text-sm tracking-wide">Proceed to Order</button>
+  </div>
+</aside>
+
+<!-- ======================= CHECKOUT / ORDER CONFIRMATION FORM ======================= -->
+<div id="checkoutOverlay" class="fixed inset-0 bg-black/50 z-[90] hidden items-center justify-center px-4 py-8">
+  <div class="bg-[var(--ivory)] w-full max-w-lg rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-5 border-b border-[var(--gold)]/25">
+      <h3 class="font-display text-2xl text-[var(--maroon)]">Confirm Your Order</h3>
+      <button onclick="closeCheckout()" class="p-1.5 rounded-full hover:bg-[var(--gold)]/15" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <form id="checkoutForm" class="px-6 py-5 space-y-4" onsubmit="submitOrder(event)">
+      <div>
+        <label class="block text-xs tag-pill uppercase text-[var(--rose)] mb-1.5">Full Name *</label>
+        <input required id="custName" type="text" placeholder="Your name" class="w-full px-4 py-2.5 rounded-lg border border-[var(--maroon)]/20 bg-white focus:outline-none focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold)]/30 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs tag-pill uppercase text-[var(--rose)] mb-1.5">Phone Number *</label>
+        <input required id="custPhone" type="tel" placeholder="03XX XXXXXXX" class="w-full px-4 py-2.5 rounded-lg border border-[var(--maroon)]/20 bg-white focus:outline-none focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold)]/30 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs tag-pill uppercase text-[var(--rose)] mb-1.5">Delivery Address *</label>
+        <textarea required id="custAddress" rows="2" placeholder="House, street, city" class="w-full px-4 py-2.5 rounded-lg border border-[var(--maroon)]/20 bg-white focus:outline-none focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold)]/30 text-sm resize-none"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs tag-pill uppercase text-[var(--rose)] mb-1.5">Notes (optional)</label>
+        <input id="custNotes" type="text" placeholder="e.g. gift wrap please" class="w-full px-4 py-2.5 rounded-lg border border-[var(--maroon)]/20 bg-white focus:outline-none focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold)]/30 text-sm">
+      </div>
+
+      <div class="bg-[var(--ivory-deep)] rounded-xl p-4">
+        <p class="text-xs tag-pill uppercase text-[var(--rose)] mb-2">Order Summary</p>
+        <div id="checkoutSummary" class="space-y-1 text-sm"></div>
+        <div class="flex justify-between font-display text-lg text-[var(--maroon)] mt-2 pt-2 border-t border-[var(--gold)]/25">
+          <span>Total</span><span id="checkoutTotal">Rs. 0</span>
+        </div>
+      </div>
+
+      <button type="submit" class="shimmer btn-gold w-full py-3.5 rounded-full text-sm tracking-wide flex items-center justify-center gap-2">
+        Confirm Order via WhatsApp
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= THANK YOU MODAL (core feature #5) ======================= -->
+<div id="thankYouOverlay" class="fixed inset-0 bg-black/55 z-[100] hidden items-center justify-center px-4">
+  <div class="bg-[var(--ivory)] w-full max-w-md rounded-2xl shadow-2xl text-center px-8 py-10">
+    <div class="text-4xl mb-4">💖</div>
+    <h3 class="font-display text-3xl text-[var(--maroon)] mb-3">Thank you, <span id="thankYouName">friend</span>!</h3>
+    <!-- EDIT ME: adjust the thank-you message copy below -->
+    <p class="text-[var(--ink)]/75 leading-relaxed mb-8">
+      Your order has been sent — we'll confirm everything with you shortly on WhatsApp. We can't wait for you to receive your bag!
+    </p>
+    <button onclick="closeThankYou()" class="shimmer btn-primary px-8 py-3 rounded-full text-sm tracking-wide">Continue Shopping</button>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   WOVENWISH — APPLICATION LOGIC
+   Sections you'll likely edit are marked with "EDIT ME".
+   ================================================================ */
+
+/* ---------- EDIT ME: business WhatsApp number (international format, no + or spaces) ---------- */
+const WHATSAPP_NUMBER = "923185955387"; // placeholder — replace with real number, e.g. 923001234567
+
+/* ---------- EDIT ME: product catalog ----------
+   To add/edit products: copy a product object and change id, name, category,
+   description, price (PKR number), badge ("New Arrival" | "Best Seller" | null),
+   and image (replace the placeholder gradient div in renderProducts with an <img>). */
+const PRODUCTS = [
+  { id:1, name:"Ruby Bloom Crystal Clutch", category:"Clutches", desc:"Hand-beaded crystal clutch, ivory satin base", price:4500, badge:"Best Seller", color:"Ivory / Ruby" },
+  { id:2, name:"Moonlight Beaded Sling", category:"Shoulder Bags", desc:"Silver-crystal beaded sling, adjustable chain strap", price:5200, badge:"New Arrival", color:"Silver" },
+  { id:3, name:"Rose Quartz Mini Tote", category:"Mini Bags", desc:"Soft pink crystal mini tote, structured base", price:3800, badge:null, color:"Blush Pink" },
+  { id:4, name:"Champagne Sparkle Evening Bag", category:"Evening Bags", desc:"Fully embellished box clutch, gold-tone hardware", price:6200, badge:"Best Seller", color:"Champagne" },
+  { id:5, name:"Emerald Whisper Clutch", category:"Clutches", desc:"Emerald crystal fan clutch, velvet lining", price:4900, badge:null, color:"Emerald" },
+  { id:6, name:"Ivory Pearl Shoulder Bag", category:"Shoulder Bags", desc:"Pearl and crystal beaded shoulder bag, satin strap", price:5600, badge:null, color:"Ivory" },
+  { id:7, name:"Midnight Maroon Evening Bag", category:"Evening Bags", desc:"Deep maroon crystal-studded evening bag", price:6500, badge:"New Arrival", color:"Maroon" },
+  { id:8, name:"Sapphire Dew Mini Bag", category:"Mini Bags", desc:"Sapphire-blue beaded mini bag, crossbody chain", price:3600, badge:null, color:"Sapphire" },
+  { id:9, name:"Golden Hour Clutch", category:"Clutches", desc:"Gold sequin and crystal clutch, kiss-lock closure", price:5100, badge:"Best Seller", color:"Gold" },
+  { id:10, name:"Blush Bloom Shoulder Bag", category:"Shoulder Bags", desc:"Blush crystal floral motif, gold chain strap", price:5800, badge:null, color:"Blush" },
+  { id:11, name:"Onyx Starlight Evening Bag", category:"Evening Bags", desc:"Black crystal-encrusted evening bag, statement piece", price:7200, badge:"New Arrival", color:"Onyx Black" },
+  { id:12, name:"Opal Charm Mini Tote", category:"Mini Bags", desc:"Opal-tone beaded mini tote, top handle", price:3900, badge:null, color:"Opal" },
+];
+
+/* ---------- Illustrated bag placeholder (until real product photos are added) ----------
+   Simple line-art bag silhouette with sparkle/crystal accents, varied by category. */
+function bagIcon(category, size){
+  const s = size || 96;
+  const hasStrap = category !== "Clutches";
+  const strapHigh = category === "Mini Bags";
+  return `
+  <svg width="${s}" height="${s}" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+    ${hasStrap ? `<path d="M48 58 Q80 ${strapHigh ? 18 : 4} 112 58" stroke="rgba(255,255,255,.55)" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : `<path d="M58 55 Q80 40 102 55" stroke="rgba(255,255,255,.5)" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+    <rect x="38" y="56" width="84" height="72" rx="16" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.65)" stroke-width="2"/>
+    <path d="M38 74 Q80 58 122 74" stroke="rgba(255,255,255,.3)" stroke-width="1.5" fill="none"/>
+    <circle cx="80" cy="92" r="3.5" fill="#E14259"/>
+    <circle cx="56" cy="68" r="2" fill="#fff" opacity=".85"/>
+    <circle cx="106" cy="74" r="1.6" fill="#fff" opacity=".7"/>
+    <circle cx="97" cy="107" r="2" fill="#fff" opacity=".6"/>
+    <circle cx="64" cy="112" r="1.4" fill="#fff" opacity=".7"/>
+    <circle cx="80" cy="80" r="1.3" fill="#fff" opacity=".9"/>
+  </svg>`;
+}
+let cart = JSON.parse(localStorage.getItem("wovenwish_cart") || "{}"); // { productId: qty }
+let activeFilter = "All";
+
+function saveCart(){ localStorage.setItem("wovenwish_cart", JSON.stringify(cart)); }
+function money(n){ return "Rs. " + n.toLocaleString("en-PK"); }
+
+/* ---------- Greeting banner ---------- */
+function closeGreeting(){
+  document.getElementById("greetingBanner").style.display = "none";
+  document.getElementById("navbar").classList.remove("top-10");
+  document.getElementById("navbar").classList.add("top-0");
+}
+
+/* ---------- Mobile menu ---------- */
+function toggleMobileMenu(){
+  document.getElementById("mobileMenu").classList.toggle("hidden");
+}
+
+/* ---------- Product rendering & filtering ---------- */
+function badgeMarkup(badge){
+  if(!badge) return "";
+  const color = badge === "New Arrival" ? "bg-[var(--rose)]" : "bg-[var(--gold)]";
+  return `<span class="absolute top-3 left-3 ${color} text-white text-[10px] tag-pill uppercase px-2.5 py-1 rounded-full shadow-sm">${badge}</span>`;
+}
+
+function renderProducts(){
+  const grid = document.getElementById("productGrid");
+  const list = activeFilter === "All" ? PRODUCTS : PRODUCTS.filter(p => p.category === activeFilter);
+  grid.innerHTML = list.map(p => {
+    const qty = cart[p.id] || 0;
+    return `
+    <div class="shimmer bg-white rounded-2xl shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col">
+      <div class="relative facet-sm placeholder-art aspect-[4/5] flex flex-col items-center justify-center gap-2">
+        ${badgeMarkup(p.badge)}
+        <!-- EDIT ME: replace this whole block with <img src="..."> of the real product photo -->
+        ${bagIcon(p.category, 88)}
+        <span class="font-display italic text-white/65 text-xs text-center px-4">${p.name}</span>
+      </div>
+      <div class="p-4 flex flex-col flex-1">
+        <p class="tag-pill uppercase text-[10px] text-[var(--rose)] mb-1">${p.category} · ${p.color}</p>
+        <h3 class="font-display text-lg text-[var(--maroon)] leading-snug mb-1">${p.name}</h3>
+        <p class="text-xs text-[var(--ink)]/60 leading-relaxed mb-3 flex-1">${p.desc}</p>
+        <p class="font-display text-xl text-[var(--maroon)] mb-3">${money(p.price)}</p>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center border border-[var(--maroon)]/20 rounded-full overflow-hidden">
+            <button onclick="stepQty(${p.id},-1)" class="w-8 h-8 text-sm hover:bg-[var(--gold)]/15">–</button>
+            <span class="w-7 text-center text-sm" id="qty-${p.id}">${qty}</span>
+            <button onclick="stepQty(${p.id},1)" class="w-8 h-8 text-sm hover:bg-[var(--gold)]/15">+</button>
+          </div>
+          <button onclick="addToCart(${p.id})" class="flex-1 btn-primary text-xs tracking-wide py-2.5 rounded-full">Add to Cart</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function stepQty(id, delta){
+  const el = document.getElementById(`qty-${id}`);
+  let val = parseInt(el.textContent, 10);
+  val = Math.max(0, val + delta);
+  el.textContent = val;
+}
+
+function addToCart(id){
+  const el = document.getElementById(`qty-${id}`);
+  let qty = parseInt(el.textContent, 10);
+  if(qty <= 0) qty = 1;
+  cart[id] = (cart[id] || 0) + qty;
+  el.textContent = cart[id];
+  saveCart();
+  updateCartBadge();
+  renderCart();
+}
+
+/* ---------- Category filter tabs ---------- */
+document.getElementById("filterTabs").addEventListener("click", (e) => {
+  const btn = e.target.closest(".filter-btn");
+  if(!btn) return;
+  activeFilter = btn.dataset.cat;
+  document.querySelectorAll(".filter-btn").forEach(b => {
+    b.classList.remove("bg-[var(--maroon)]","text-[var(--gold-light)]","border-[var(--maroon)]");
+    b.classList.add("border-[var(--maroon)]/40");
+  });
+  btn.classList.add("bg-[var(--maroon)]","text-[var(--gold-light)]","border-[var(--maroon)]");
+  btn.classList.remove("border-[var(--maroon)]/40");
+  renderProducts();
+});
+
+/* ---------- Cart badge ---------- */
+function updateCartBadge(){
+  const count = Object.values(cart).reduce((a,b) => a+b, 0);
+  document.getElementById("cartBadge").textContent = count;
+}
+
+/* ---------- Cart drawer ---------- */
+function openCart(){
+  renderCart();
+  document.getElementById("cartOverlay").classList.remove("opacity-0","pointer-events-none");
+  document.getElementById("cartDrawer").classList.remove("translate-y-full","sm:translate-x-full");
+  document.body.classList.add("overflow-hidden");
+}
+function closeCart(){
+  document.getElementById("cartOverlay").classList.add("opacity-0","pointer-events-none");
+  document.getElementById("cartDrawer").classList.add("translate-y-full","sm:translate-x-full");
+  document.body.classList.remove("overflow-hidden");
+}
+
+function cartEntries(){
+  return Object.entries(cart)
+    .filter(([id, qty]) => qty > 0)
+    .map(([id, qty]) => ({ product: PRODUCTS.find(p => p.id === parseInt(id)), qty }));
+}
+
+function cartTotal(){
+  return cartEntries().reduce((sum, e) => sum + e.product.price * e.qty, 0);
+}
+
+function renderCart(){
+  const wrap = document.getElementById("cartItemsWrap");
+  const entries = cartEntries();
+
+  if(entries.length === 0){
+    wrap.innerHTML = `
+      <div class="h-full flex flex-col items-center justify-center text-center py-16">
+        <p class="text-3xl mb-3">🛍️</p>
+        <p class="font-display text-xl text-[var(--maroon)] mb-2">Your bag is empty</p>
+        <p class="text-sm text-[var(--ink)]/60 mb-6">Find something beautiful to fill it with.</p>
+        <button onclick="closeCart()" class="btn-primary px-6 py-2.5 rounded-full text-sm">Continue Shopping</button>
+      </div>`;
+    document.getElementById("proceedBtn").disabled = true;
+    document.getElementById("proceedBtn").classList.add("opacity-40","pointer-events-none");
+  } else {
+    document.getElementById("proceedBtn").disabled = false;
+    document.getElementById("proceedBtn").classList.remove("opacity-40","pointer-events-none");
+    wrap.innerHTML = entries.map(({product, qty}) => `
+      <div class="flex gap-3 items-start border-b border-[var(--gold)]/15 pb-4">
+        <div class="facet-sm placeholder-art w-16 h-16 shrink-0 flex items-center justify-center">
+          ${bagIcon(product.category, 34)}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-[var(--maroon)] truncate">${product.name}</p>
+          <p class="text-xs text-[var(--ink)]/55 mb-1.5">${money(product.price)} each</p>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center border border-[var(--maroon)]/20 rounded-full overflow-hidden">
+              <button onclick="changeCartQty(${product.id},-1)" class="w-6 h-6 text-xs hover:bg-[var(--gold)]/15">–</button>
+              <span class="w-6 text-center text-xs">${qty}</span>
+              <button onclick="changeCartQty(${product.id},1)" class="w-6 h-6 text-xs hover:bg-[var(--gold)]/15">+</button>
+            </div>
+            <button onclick="removeFromCart(${product.id})" class="text-[11px] text-[var(--rose)] hover:underline ml-1">Remove</button>
+          </div>
+        </div>
+        <p class="text-sm font-display text-[var(--maroon)] shrink-0">${money(product.price * qty)}</p>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("cartTotal").textContent = money(cartTotal());
+}
+
+function changeCartQty(id, delta){
+  cart[id] = (cart[id] || 0) + delta;
+  if(cart[id] <= 0) delete cart[id];
+  saveCart();
+  updateCartBadge();
+  renderCart();
+  renderProducts();
+}
+
+function removeFromCart(id){
+  delete cart[id];
+  saveCart();
+  updateCartBadge();
+  renderCart();
+  renderProducts();
+}
+
+/* ---------- Checkout modal ---------- */
+function openCheckout(){
+  if(cartEntries().length === 0) return;
+  const summary = document.getElementById("checkoutSummary");
+  summary.innerHTML = cartEntries().map(({product, qty}) =>
+    `<div class="flex justify-between text-[var(--ink)]/75"><span>${product.name} × ${qty}</span><span>${money(product.price*qty)}</span></div>`
+  ).join("");
+  document.getElementById("checkoutTotal").textContent = money(cartTotal());
+  document.getElementById("checkoutOverlay").classList.remove("hidden");
+  document.getElementById("checkoutOverlay").classList.add("flex");
+  closeCart();
+}
+function closeCheckout(){
+  document.getElementById("checkoutOverlay").classList.add("hidden");
+  document.getElementById("checkoutOverlay").classList.remove("flex");
+}
+
+/* ---------- Order submission → WhatsApp ---------- */
+function submitOrder(e){
+  e.preventDefault();
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const address = document.getElementById("custAddress").value.trim();
+  const notes = document.getElementById("custNotes").value.trim();
+
+  if(!name || !phone || !address){
+    return; // required fields enforced by browser validation too
+  }
+
+  const lines = cartEntries().map(({product, qty}) =>
+    `• ${product.name} x${qty} — ${money(product.price*qty)}`
+  ).join("\n");
+
+  const message =
+`Hello WovenWish! ✨ I'd like to place an order:
+
+*Name:* ${name}
+*Phone:* ${phone}
+*Address:* ${address}
+${notes ? `*Notes:* ${notes}\n` : ""}
+*Order:*
+${lines}
+
+*Total: ${money(cartTotal())}*`;
+
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  window.open(waUrl, "_blank");
+
+  // Show thank-you, then clear cart
+  document.getElementById("thankYouName").textContent = name.split(" ")[0];
+  closeCheckout();
+  document.getElementById("thankYouOverlay").classList.remove("hidden");
+  document.getElementById("thankYouOverlay").classList.add("flex");
+
+  cart = {};
+  saveCart();
+  updateCartBadge();
+  renderProducts();
+  document.getElementById("checkoutForm").reset();
+}
+
+function closeThankYou(){
+  document.getElementById("thankYouOverlay").classList.add("hidden");
+  document.getElementById("thankYouOverlay").classList.remove("flex");
+}
+
+/* ---------- Init ---------- */
+document.getElementById("year").textContent = new Date().getFullYear();
+renderProducts();
+updateCartBadge();
+</script>
+</body>
+</html>
